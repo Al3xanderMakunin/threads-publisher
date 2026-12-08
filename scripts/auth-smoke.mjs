@@ -110,3 +110,23 @@ assert.equal((await editorial(first, { action: "create", text: "x".repeat(501) }
 assert.ok((await editorial(first, { action: "review", postId, revision: 2, decision: "rejected" })).ok);
 const rejected = await (await editorial(first)).json();
 assert.equal(rejected.posts[0].revisions[0].decision, "rejected");
+
+const generationPath = new URL(`/api/generation/${organization.id}`, origin);
+async function generation(cookie, command) {
+  return fetch(generationPath, {
+    method: command ? "POST" : "GET",
+    headers: { Origin: origin, Cookie: cookie, ...(command && { "Content-Type": "application/json" }) },
+    body: command ? JSON.stringify(command) : undefined,
+  });
+}
+assert.equal((await generation(second)).status, 404);
+assert.equal((await generation(second, { action: "generate", brief: "Foreign" })).status, 404);
+assert.equal((await generation(first, { action: "generate", brief: "Manual smoke draft" })).status, 200);
+const daily = { action: "create-schedule", brief: "Scheduled smoke draft", localTime: "08:00", timeZone: "Europe/Berlin", leadMinutes: 60 };
+assert.equal((await generation(first, { ...daily, timeZone: "Europe/Invalid" })).status, 400);
+assert.equal((await generation(first, daily)).status, 200);
+assert.equal((await generation(first, daily)).status, 409);
+const { schedules, jobs, canManage } = await (await generation(first)).json();
+assert.equal(canManage, true);
+assert.equal(schedules.length, 1);
+assert.equal(jobs[0].status, "queued");

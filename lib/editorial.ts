@@ -48,10 +48,10 @@ export function parseCommand(input: unknown): Command {
   throw new EditorialError(400, "Некорректный запрос.");
 }
 
-async function inWorkspace<T>(
+export async function inWorkspace<T>(
   headers: Headers,
   workspace: string,
-  operation: (client: PoolClient, user: string) => Promise<T>,
+  operation: (client: PoolClient, user: string, role: string) => Promise<T>,
 ): Promise<T> {
   const auth = getAuth();
   const session = await auth.api.getSession({ headers });
@@ -60,13 +60,13 @@ async function inWorkspace<T>(
   const client = await auth.options.database.connect();
   try {
     await client.query("BEGIN");
-    const membership = await client.query(
-      `SELECT 1 FROM "member" WHERE "organizationId" = $1 AND "userId" = $2
+    const membership = await client.query<{ role: string }>(
+      `SELECT role FROM "member" WHERE "organizationId" = $1 AND "userId" = $2
        AND role IN ('owner', 'admin', 'member') FOR SHARE`,
       [workspace, user],
     );
     if (!membership.rowCount) throw new EditorialError(404, "Пространство не найдено.");
-    const result = await operation(client, user);
+    const result = await operation(client, user, membership.rows[0].role);
     await client.query("COMMIT");
     return result;
   } catch (error) {
