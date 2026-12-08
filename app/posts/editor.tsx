@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { authClient } from "../../lib/auth-client";
+import { Generation } from "./generation";
 
 type Revision = {
   revision: number;
@@ -149,6 +150,7 @@ function WorkspaceEditor({ workspace }: { workspace: string }) {
           const result = await mutate({ action: "create", text });
           return result.postId;
         }} />
+        <Generation workspace={workspace} onDraftsChanged={async () => setPosts((await request(path)).posts)} />
         <h2>Посты</h2>
         {posts.length === 0 && <p>Черновиков пока нет.</p>}
         {posts.map((post) => <PostCard key={post.postId} post={post} mutate={mutate} busy={busy} />)}

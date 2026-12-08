@@ -16,7 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: node --test scripts/auth-mail.test.mjs
+      - run: node --test scripts/auth-mail.test.mjs scripts/generation.test.mjs
       - name: Test Compose stack
         run: |
           printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
@@ -26,9 +26,11 @@ jobs:
           docker compose build worker
           docker compose run --rm worker node worker/migrate-auth.mjs
           docker compose run --rm worker node worker/migrate-editorial.mjs
+          docker compose run --rm worker node worker/migrate-generation.mjs
           docker compose up --build --wait --wait-timeout 120
           npm run smoke
           node scripts/auth-smoke.mjs
+          docker compose exec -T worker node --input-type=module < scripts/generation-worker-smoke.mjs
           docker compose exec -T worker node --input-type=module -e 'import pg from "pg"; const client=new pg.Client({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:3000}); await client.connect(); await client.query("SELECT 1"); await client.end();'
       - if: failure()
         run: COMPOSE_FILE=compose.yaml:scripts/compose.auth-test.yaml docker compose logs
