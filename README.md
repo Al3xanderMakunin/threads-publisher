@@ -16,7 +16,7 @@ GitHub Actions проверяет TypeScript и запуск Compose. После
 
 ## Вход и рабочие пространства
 
-Заполните BETTER_AUTH_SECRET, BETTER_AUTH_URL, SMTP_URL и SMTP_FROM в файле .env. Для Passkeys нужен HTTPS или localhost. Первоначально и при обновлении схемы Better Auth запустите миграцию один раз.
+Заполните `BETTER_AUTH_SECRET` и `BETTER_AUTH_URL` в файле `.env` и выберите способ [отправки писем](#отправка-писем). Для Passkeys нужен HTTPS или localhost. Первоначально и при обновлении схемы Better Auth запустите миграцию один раз.
 
 ```bash
 docker compose build worker
@@ -26,6 +26,21 @@ docker compose up --build --wait
 ```
 
 На странице /account доступна регистрация с подтверждением почты. Создатель пространства получает права владельца. Владелец и администратор могут приглашать участников. Резервные коды TOTP хранятся в зашифрованном виде и погашаются при использовании.
+
+## Отправка писем
+
+По умолчанию используется SMTP. Укажите `SMTP_URL` и адрес отправителя в `SMTP_FROM`.
+
+Если исходящие SMTP-порты недоступны, выберите Yandex Cloud Postbox через HTTPS на порту 443.
+
+```dotenv
+EMAIL_TRANSPORT=postbox
+SMTP_FROM=noreply@example.com
+POSTBOX_ACCESS_KEY_ID=
+POSTBOX_SECRET_ACCESS_KEY=
+```
+
+Укажите идентификатор и секретную часть **статического ключа доступа** сервисного аккаунта с ролью `postbox.sender`. Используйте домен отправителя, подтверждённый в Postbox. В этом режиме `SMTP_URL` можно оставить пустым. При деплое передайте эти переменные в контейнеры `web` и `worker` и пересоздайте их. Для смены транспорта миграция базы не нужна. [Настройка Postbox](https://yandex.cloud/ru/docs/postbox/tutorials/send-emails-aws-sdk-js)
 
 ## Черновики и предпросмотр
 

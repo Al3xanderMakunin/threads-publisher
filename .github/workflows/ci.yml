@@ -16,6 +16,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: node --test scripts/auth-mail.test.mjs
       - name: Test Compose stack
         run: |
           printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env

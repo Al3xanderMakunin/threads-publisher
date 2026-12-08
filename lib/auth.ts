@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { organization, twoFactor } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
 import { Pool } from "pg";
-import { createTransport } from "nodemailer";
+import { createAuthMailer } from "./auth-mail.mjs";
 
 function required(name: string): string {
   const value = process.env[name];
@@ -16,15 +16,7 @@ function createAuth() {
     throw new Error("BETTER_AUTH_URL must use HTTPS or HTTP on localhost");
   }
 
-  const mail = createTransport(required("SMTP_URL"));
-  const from = required("SMTP_FROM");
-  const send = async (to: string, subject: string, url: string) => {
-    try {
-      await mail.sendMail({ from, to, subject, text: url });
-    } catch {
-      throw new Error("Email delivery failed");
-    }
-  };
+  const send = createAuthMailer();
 
   return betterAuth({
     appName: "Threads Publisher",

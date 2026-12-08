@@ -10,6 +10,7 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-sesv2": "3.1186.0",
     "@better-auth/passkey": "1.7.30",
     "better-auth": "1.7.30",
     "next": "16.5.1",
