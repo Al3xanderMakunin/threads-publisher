@@ -67,6 +67,8 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             docker tag "$image:$GITHUB_SHA" "$image:$GITHUB_REF_NAME"
             docker push "$image:$GITHUB_REF_NAME"
+            docker tag "$image:$GITHUB_SHA" "$image:latest"
+            docker push "$image:latest"
           else
             docker push "$image:$GITHUB_SHA"
           fi
