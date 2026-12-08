@@ -8,7 +8,9 @@ GitHub Actions проверяет TypeScript и запуск Compose. После
 
 ## Релизы
 
-Для выпуска новой стабильной версии обновите `package.json` и `package-lock.json` командой `npm version <версия> --no-git-tag-version` и влейте изменения в `main`. Создайте тег `v<версия>` на соответствующем коммите в `main` и отправьте его в GitHub. Actions проверит совпадение тега с версией пакета, прогонит CI и опубликует образы `threads-publisher-web` и `threads-publisher-worker` в GHCR с тегами версии и `latest`. После публикации обоих образов Actions создаст GitHub Release с автоматически сформированными примечаниями.
+После успешного CI в `main` Release Please определяет следующую версию по Conventional Commits и обновляет релизный PR с `package.json`, `package-lock.json` и `CHANGELOG.md`. Влейте этот PR, когда будете готовы выпустить версию. Release Please создаст тег `vMAJOR.MINOR.PATCH` и GitHub Release, после чего тот же запуск Actions опубликует образы веб-приложения и воркера в GHCR с тегами версии и `latest`. Если публикация образов завершится ошибкой, перезапустите упавшие задания этого запуска.
+
+Для создания релизных PR требуется настройка репозитория **Allow GitHub Actions to create and approve pull requests**. Release Please использует встроенный `GITHUB_TOKEN`. Проверки релизного PR могут требовать ручного одобрения запуска в GitHub.
 
 [Архитектура и этапы реализации](docs/superpowers/specs/2026-12-08-threads-publisher-design.md)
 
