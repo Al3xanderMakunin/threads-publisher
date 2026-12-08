@@ -1,0 +1,14 @@
+{
+  "name": "threads-publisher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "next typegen && tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {"next":"16.5.1","react":"19.3.1","react-dom":"19.3.1","pg":"^8.16.3"},
+  "devDependencies": {"@types/node":"^24","@types/react":"^19","@types/react-dom":"^19","typescript":"5.9.3"}
+}
