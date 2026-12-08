@@ -8,7 +8,7 @@ GitHub Actions проверяет TypeScript и запуск Compose. После
 
 ## Релизы
 
-Для выпуска новой стабильной версии обновите `package.json` и `package-lock.json` командой `npm version <версия> --no-git-tag-version` и влейте изменения в `main`. Создайте тег `v<версия>` на соответствующем коммите в `main` и отправьте его в GitHub. Actions проверит совпадение тега с версией пакета, прогонит CI и опубликует образы `threads-publisher-web` и `threads-publisher-worker` в GHCR с тегом версии. После публикации обоих образов Actions создаст GitHub Release с автоматически сформированными примечаниями.
+Для выпуска новой стабильной версии обновите `package.json` и `package-lock.json` командой `npm version <версия> --no-git-tag-version` и влейте изменения в `main`. Создайте тег `v<версия>` на соответствующем коммите в `main` и отправьте его в GitHub. Actions проверит совпадение тега с версией пакета, прогонит CI и опубликует образы `threads-publisher-web` и `threads-publisher-worker` в GHCR с тегами версии и `latest`. После публикации обоих образов Actions создаст GitHub Release с автоматически сформированными примечаниями.
 
 [Архитектура и этапы реализации](docs/superpowers/specs/2026-12-08-threads-publisher-design.md)
 
