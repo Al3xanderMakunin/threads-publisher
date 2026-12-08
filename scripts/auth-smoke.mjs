@@ -63,3 +63,50 @@ const invite = await request("organization/invite-member", {
   role: "member",
 }, second);
 assert.ok([400, 403].includes(invite.status), `Expected invitation denial, received ${invite.status}`);
+
+const editorialPath = `/api/editorial/${organization.id}`;
+async function editorial(cookie, command) {
+  return fetch(new URL(editorialPath, origin), {
+    method: command ? "POST" : "GET",
+    headers: {
+      Origin: origin,
+      Cookie: cookie,
+      ...(command && { "Content-Type": "application/json" }),
+    },
+    body: command ? JSON.stringify(command) : undefined,
+  });
+}
+
+const draft = await editorial(first, { action: "create", text: "Первый черновик" });
+assert.equal(draft.status, 201);
+const { postId } = await draft.json();
+assert.equal((await editorial(second)).status, 404);
+assert.equal((await editorial(second, { action: "edit", postId, revision: 1, text: "Foreign" })).status, 404);
+
+const approved = await editorial(first, { action: "review", postId, revision: 1, decision: "approved" });
+assert.ok(approved.ok);
+const shared = await editorial(first, { action: "share", postId, revision: 1 });
+assert.equal(shared.status, 201);
+const { previewId, path } = await shared.json();
+
+const edit = await editorial(first, { action: "edit", postId, revision: 1, text: "Вторая версия" });
+assert.ok(edit.ok);
+const stale = await editorial(first, { action: "review", postId, revision: 1, decision: "approved" });
+assert.equal(stale.status, 409);
+const drafts = await (await editorial(first)).json();
+assert.equal(drafts.posts[0].revisions[0].decision, null);
+assert.equal(drafts.posts[0].revisions[1].decision, "approved");
+
+const preview = await fetch(new URL(path, origin));
+assert.equal(await preview.text(), "Первый черновик");
+assert.equal(preview.headers.get("cache-control"), "private, no-store");
+assert.match(preview.headers.get("x-robots-tag"), /noindex/);
+
+assert.ok((await editorial(first, { action: "revoke", postId, previewId })).ok);
+assert.equal((await fetch(new URL(path, origin))).status, 404);
+
+assert.equal((await fetch(new URL(editorialPath, origin))).status, 401);
+assert.equal((await editorial(first, { action: "create", text: "x".repeat(501) })).status, 400);
+assert.ok((await editorial(first, { action: "review", postId, revision: 2, decision: "rejected" })).ok);
+const rejected = await (await editorial(first)).json();
+assert.equal(rejected.posts[0].revisions[0].decision, "rejected");

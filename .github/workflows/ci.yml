@@ -24,6 +24,7 @@ jobs:
           docker compose up -d --wait db mail
           docker compose build worker
           docker compose run --rm worker node worker/migrate-auth.mjs
+          docker compose run --rm worker node worker/migrate-editorial.mjs
           docker compose up --build --wait --wait-timeout 120
           npm run smoke
           node scripts/auth-smoke.mjs
