@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: publisher
+      POSTGRES_DB: publisher
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "publisher", "-d", "publisher"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  web:
+    image: threads-publisher-web:local
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok) process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  worker:
+    image: threads-publisher-worker:local
+    build:
+      context: .
+      target: worker
+    environment:
+      DATABASE_URL: postgresql://publisher:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/publisher
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  postgres-data:
