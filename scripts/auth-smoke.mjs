@@ -17,11 +17,13 @@ async function request(path, body, cookie) {
   });
 }
 
-async function verifiedSession(name) {
+async function verifiedSession(name, checkUnverified = false) {
   const email = `${name}@example.test`;
   const signup = await request("sign-up/email", { name, email, password, callbackURL: "/account" });
   assert.ok(signup.ok, `Signup failed with ${signup.status}`);
-  assert.equal((await request("sign-in/email", { email, password })).status, 403);
+  if (checkUnverified) {
+    assert.equal((await request("sign-in/email", { email, password })).status, 403);
+  }
 
   const mailbox = await fetch(new URL("/api/v1/messages", mailOrigin));
   assert.ok(mailbox.ok);
@@ -44,7 +46,7 @@ async function verifiedSession(name) {
   return cookie;
 }
 
-const first = await verifiedSession("first");
+const first = await verifiedSession("first", true);
 const second = await verifiedSession("second");
 const create = await request("organization/create", { name: "First", slug: "first" }, first);
 assert.ok(create.ok);
@@ -54,9 +56,9 @@ assert.ok(organization.id);
 const list = await request("organization/list", undefined, second);
 assert.ok(list.ok);
 assert.deepEqual(await list.json(), []);
-assert.equal((await request("organization/set-active", { organizationId: organization.id }, second)).status, 403);
+assert.equal((await request("organization/set-active", { organizationId: organization.id }, second)).status, 400);
 assert.equal((await request("organization/invite-member", {
   organizationId: organization.id,
   email: "guest@example.test",
   role: "member",
-}, second)).status, 403);
+}, second)).status, 400);

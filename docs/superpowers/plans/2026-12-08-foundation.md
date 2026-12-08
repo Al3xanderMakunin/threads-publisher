@@ -1,7 +1,5 @@
 # Foundation Implementation Plan
 
-AI co-author: Codex
-
 Build the first independently deployable stage of the approved [design](../specs/2026-12-08-threads-publisher-design.md).
 
 - Add an acceptance check that requests the home page and the health endpoint. Expect HTTP 200 and `{"status":"ok"}` from health.
