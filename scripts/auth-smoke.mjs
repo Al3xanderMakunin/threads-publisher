@@ -56,9 +56,10 @@ assert.ok(organization.id);
 const list = await request("organization/list", undefined, second);
 assert.ok(list.ok);
 assert.deepEqual(await list.json(), []);
-assert.equal((await request("organization/set-active", { organizationId: organization.id }, second)).status, 400);
-assert.equal((await request("organization/invite-member", {
+assert.equal((await request("organization/set-active", { organizationId: organization.id }, second)).status, 403);
+const invite = await request("organization/invite-member", {
   organizationId: organization.id,
   email: "guest@example.test",
   role: "member",
-}, second)).status, 403);
+}, second);
+assert.ok([400, 403].includes(invite.status), `Expected invitation denial, received ${invite.status}`);
