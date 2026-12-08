@@ -3,7 +3,6 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
 permissions:
   contents: read
 jobs:
@@ -15,17 +14,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Verify release version
-        if: github.ref_type == 'tag'
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync } from 'node:fs';
-          const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
-          if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version) ||
-              process.env.GITHUB_REF_NAME !== `v${version}`) {
-            throw new Error('Release tag must match the stable package version (vMAJOR.MINOR.PATCH).');
-          }
-          NODE
       - run: npm ci
       - run: npm run typecheck
       - name: Test Compose stack
@@ -44,9 +32,23 @@ jobs:
         run: COMPOSE_FILE=compose.yaml:scripts/compose.auth-test.yaml docker compose logs
       - if: always()
         run: COMPOSE_FILE=compose.yaml:scripts/compose.auth-test.yaml docker compose down
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
   publish:
     if: github.event_name == 'push'
-    needs: verify
+    needs: release
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -56,34 +58,22 @@ jobs:
         target: [web, worker]
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.release.outputs.sha || github.sha }}
       - name: Build and push image
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET: ${{ matrix.target }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
         run: |
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           image="ghcr.io/${GITHUB_REPOSITORY,,}-$TARGET"
-          docker build --target "$TARGET" --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image:$GITHUB_SHA" .
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            docker tag "$image:$GITHUB_SHA" "$image:$GITHUB_REF_NAME"
-            docker push "$image:$GITHUB_REF_NAME"
-            docker tag "$image:$GITHUB_SHA" "$image:latest"
+          sha="$(git rev-parse HEAD)"
+          docker build --target "$TARGET" --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image:$sha" .
+          docker push "$image:$sha"
+          if [[ -n "$RELEASE_TAG" ]]; then
+            docker tag "$image:$sha" "$image:$RELEASE_TAG"
+            docker push "$image:$RELEASE_TAG"
+            docker tag "$image:$sha" "$image:latest"
             docker push "$image:latest"
-          else
-            docker push "$image:$GITHUB_SHA"
-          fi
-  release:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: publish
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
           fi
