@@ -1,7 +1,5 @@
 # Threads Publisher
 
-AI co-author: Codex
-
 ## Scope
 
 Independent clients use isolated workspaces to generate, review, schedule, and publish text posts. A person may belong to several workspaces. Images, video, and billing are outside the first release.

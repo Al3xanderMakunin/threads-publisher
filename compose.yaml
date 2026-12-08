@@ -1,3 +1,9 @@
+x-auth-environment: &auth-environment
+  BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+  DATABASE_URL: postgresql://publisher:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/publisher
+  SMTP_URL: ${SMTP_URL:-}
+  SMTP_FROM: ${SMTP_FROM:-}
 services:
   db:
     image: postgres:17
@@ -17,6 +23,7 @@ services:
     build:
       context: .
       target: web
+    environment: *auth-environment
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:3000"
     healthcheck:
@@ -29,8 +36,7 @@ services:
     build:
       context: .
       target: worker
-    environment:
-      DATABASE_URL: postgresql://publisher:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/publisher
+    environment: *auth-environment
     depends_on:
       db:
         condition: service_healthy

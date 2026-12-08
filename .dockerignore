@@ -6,3 +6,5 @@
 !app/**
 !worker/
 !worker/**
+!lib/
+!lib/**

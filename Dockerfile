@@ -6,6 +6,7 @@ RUN npm ci
 FROM dependencies AS build
 COPY next.config.mjs tsconfig.json ./
 COPY app ./app
+COPY lib ./lib
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
@@ -24,5 +25,6 @@ ENV NODE_ENV=production
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY worker ./worker
+COPY lib ./lib
 USER node
 CMD ["node", "worker/index.mjs"]

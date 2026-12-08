@@ -19,13 +19,19 @@ jobs:
       - name: Test Compose stack
         run: |
           printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
+          printf "BETTER_AUTH_SECRET=%s\nSMTP_URL=smtp://mail:1025\nSMTP_FROM=ci@example.test\n" "$(openssl rand -hex 32)" >> .env
+          export COMPOSE_FILE=compose.yaml:scripts/compose.auth-test.yaml
+          docker compose up -d --wait db mail
+          docker compose build worker
+          docker compose run --rm worker node worker/migrate-auth.mjs
           docker compose up --build --wait --wait-timeout 120
           npm run smoke
+          node scripts/auth-smoke.mjs
           docker compose exec -T worker node --input-type=module -e 'import pg from "pg"; const client=new pg.Client({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:3000}); await client.connect(); await client.query("SELECT 1"); await client.end();'
       - if: failure()
-        run: docker compose logs
+        run: COMPOSE_FILE=compose.yaml:scripts/compose.auth-test.yaml docker compose logs
       - if: always()
-        run: docker compose down
+        run: COMPOSE_FILE=compose.yaml:scripts/compose.auth-test.yaml docker compose down
   publish:
     if: github.event_name == 'push'
     needs: verify
