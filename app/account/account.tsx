@@ -89,6 +89,7 @@ export function Account({ invitation }: { invitation?: string }) {
         setSetup(undefined);
         setMode("login");
       })}
+      <p><a href="/posts">Перейти к постам</a></p>
       <h2>Рабочие пространства</h2>
       {invitation && form("Принять приглашение", async () => {
         check(await authClient.organization.acceptInvitation({ invitationId: invitation }));
