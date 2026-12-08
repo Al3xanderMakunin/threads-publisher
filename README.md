@@ -9,3 +9,15 @@ GitHub Actions проверяет TypeScript и запуск Compose. После
 [Архитектура и этапы реализации](docs/superpowers/specs/2026-12-08-threads-publisher-design.md)
 
 AI co-author: Codex
+
+## Вход и рабочие пространства
+
+Заполните BETTER_AUTH_SECRET, BETTER_AUTH_URL, SMTP_URL и SMTP_FROM в файле .env. Для Passkeys нужен HTTPS или localhost. Первоначально и при обновлении схемы Better Auth запустите миграцию один раз.
+
+```bash
+docker compose build worker
+docker compose run --rm worker node worker/migrate-auth.mjs
+docker compose up --build --wait
+```
+
+На странице /account доступна регистрация с подтверждением почты. Создатель пространства получает права владельца. Владелец и администратор могут приглашать участников. Резервные коды TOTP хранятся в зашифрованном виде и погашаются при использовании.

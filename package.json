@@ -9,6 +9,21 @@
     "typecheck": "next typegen && tsc --noEmit",
     "smoke": "node scripts/smoke.mjs"
   },
-  "dependencies": {"next":"16.5.1","react":"19.3.1","react-dom":"19.3.1","pg":"^8.16.3"},
-  "devDependencies": {"@types/node":"^24","@types/react":"^19","@types/react-dom":"^19","typescript":"5.9.3"}
+  "dependencies": {
+    "@better-auth/passkey": "1.7.30",
+    "better-auth": "1.7.30",
+    "next": "16.5.1",
+    "nodemailer": "10.6.4",
+    "pg": "^8.16.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/nodemailer": "8.0.2",
+    "@types/pg": "8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "5.9.3"
+  }
 }
