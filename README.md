@@ -7,5 +7,3 @@
 GitHub Actions проверяет TypeScript и запуск Compose. После успешной проверки коммита в main Actions публикует образы веб-приложения и воркера в GHCR с тегом SHA коммита.
 
 [Архитектура и этапы реализации](docs/superpowers/specs/2026-12-08-threads-publisher-design.md)
-
-AI co-author: Codex
