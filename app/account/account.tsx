@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { authClient } from "../../lib/auth-client";
 
@@ -96,6 +97,7 @@ export function Account({ invitation }: { invitation?: string }) {
     </div> : <>
       <div className="profile-bar">
         <p>{session.data.user.email}</p>
+        <Link className="nav-account" href="/posts">Перейти к постам</Link>
         {form("Выйти", async () => {
           check(await authClient.signOut());
           setSetup(undefined);
